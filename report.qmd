@@ -1,0 +1,168 @@
+---
+title: "The impact of COVID-19 on Health Expenditure"
+author: Student K
+format: docx
+---
+
+------------------------------------------------------------------------
+
+# Indroduction
+
+## Purpose
+
+To examine the change of health expenditure by government and household before and after COVID-19. How COVID-19 affect the rate of official expenditure and individual burden. Based on Japan and US data, we also highlight the difference between two countries.
+
+## Data and Methods
+
+The data in this analysis were obtained from WHO Global Health Expenditure Database (GHED). It provides data on health expenditure for 195 countries and territories since 2000. For this analysis, the data for Japan and the United State were extracted. Bar graphs were used to illustrate changes and differences over time and between the two countries.
+
+```{r}
+#| echo: false
+#| message: false
+
+# Load packages
+library(tidyverse)
+# Load data
+financing_schemes <- readr::read_csv('https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2026/2026-04-21/financing_schemes.csv')
+health_spending <- readr::read_csv('https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2026/2026-04-21/health_spending.csv')
+spending_purpose <- readr::read_csv('https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2026/2026-04-21/spending_purpose.csv')
+```
+
+```{r}
+#| message: false
+#| echo: false
+#| warning: false
+#データの抽出
+goverment_expenditure_Japan<- financing_schemes |>
+  filter(country_name=="Japan") |>
+  filter(financing_scheme == "Government schemes and compulsory contributory health care financing schemes", indicator_code == "hf1_usd2023")
+
+household_expenditure_Japan<- financing_schemes |>
+  filter(country_name=="Japan") |>
+  filter(financing_scheme == "Household out-of-pocket payments (OOPS)", indicator_code == "hf3_usd2023")
+
+
+goverment_expenditure_America<- financing_schemes |>
+  filter(country_name=="United States of America") |>
+  filter(financing_scheme == "Government schemes and compulsory contributory health care financing schemes", indicator_code == "hf1_usd2023") 
+
+household_expenditure_America<- financing_schemes |>
+  filter(country_name=="United States of America") |>
+  filter(financing_scheme == "Household out-of-pocket payments (OOPS)", indicator_code == "hf3_usd2023")
+
+```
+
+# Result and Discussion
+
+## Trends in Health Expenditure
+
+At first, graphs show how health expenditure has changed over time in Japan and the United States. To highlight the impact of COVID-19, data from 2016-2023 was analyzed. The graphs present health expenditure separately for government and household spending.
+
+```{r}
+#| message: false
+#| echo: false
+#| warning: false
+#グラフの作成
+#Japan,government
+ggplot(
+  data= goverment_expenditure_Japan,
+  mapping = aes(
+    x= year,
+    y= value,
+  ))+ 
+  geom_line()+
+  labs(title = "Expenfditure from Government in Japan",
+       x= "Year",
+       y= "Expenditure")+scale_y_continuous(limits = c(0,450000000000))
+
+#America,government
+ggplot(
+  data= goverment_expenditure_America,
+  mapping = aes(
+    x= year,
+    y= value,
+  ))+ 
+  geom_line()+
+  labs(title = "Expenfditure from Government in America",
+       x= "Year",
+       y= "Expenditure")+scale_y_continuous(limits = c(0,4000000000000))
+
+#Japan,household
+ggplot(
+  data=household_expenditure_Japan,
+  mapping = aes(
+    x= year,
+    y= value,
+  ))+ 
+  geom_line()+
+  labs(title = "Household Spending in Japan",
+       x= "Year",
+       y= "Expenditure")
+
+#America,household
+ggplot(
+  data=household_expenditure_America,
+  mapping = aes(
+    x= year,
+    y= value,
+  ))+ 
+  geom_line()+
+  labs(title = "Household Spending in America",
+       x= "Year",
+       y= "Expenditure")
+```
+
+Overall, health expenditure from both government and household sources has increased in Japan and the US since 2000. Government health expenditure increased particularly sharply in 2019 in the US, whereas a similar increasing happen in 2020 in Japan. This suggests that the impact of the COVID-19 pandemic reached later than in the US. Household health expenditure showed an increasing trend in both countries until 2018, but it dropped dramatically after the outbreak of the pandemic. This decline is more significantly in Japan than in the US. One possible explanation is that the Japanese government increased public spending on healthcare to prevent a increase in households' financial burden.
+
+## Government and Household Shares of Health Expenditure
+
+Next, the proportions of government and household health expenditure are compered between Japan and the United States to identify differences in the financing structure of healthcare.
+
+```{r}
+#| message: false
+#| echo: false
+#| warning: false
+#公費、家計の割合（日本）
+rate_Japan<- financing_schemes |>
+  filter(indicator_code %in% c("hf3_che", "hf2_che", "hf1_che", "hf4_che")) |>
+  mutate(indicator_code = recode(
+      indicator_code,
+      "hf1_che" = "Government",
+      "hf2_che" = "Voluntary",
+      "hf3_che" = "Household",
+      "hf4_che" = "World Financing"))|>
+  filter(country_name == "Japan") |>
+  filter(year %in% c(2016:2023))
+
+ggplot(data = rate_Japan, aes(x = year, y =value, fill =indicator_code)) + geom_col() +
+  labs(title = "Government and Household Spending Shares in Japan",
+       x= "Year",
+       y= "Rate")
+
+#公費、家計の割合（アメリカ）
+rate_US<- financing_schemes |>
+  filter(indicator_code %in% c("hf3_che", "hf2_che", "hf1_che", "hf4_che")) |>
+  mutate(indicator_code = recode(
+      indicator_code,
+      "hf1_che" = "Government",
+      "hf2_che" = "Voluntary",
+      "hf3_che" = "Household",
+      "hf4_che" = "World Financing"))|>
+  filter(country_name == "United States of America") |>
+  filter(year %in% c(2016:2023))
+
+ggplot(data = rate_US, aes(x = year, y =value, fill =indicator_code)) + geom_col() +labs(title = "Governmen and Household Spending Shares in America",
+       x= "Year",
+       y= "Rate")
+
+```
+
+There was no substantial difference in the shares of government and household health expenditure between Japan and the US. In both countries, government expenditure accounted for the largest share of total health expenditure, at approximately 80%, while household expenditure accounted for around 15%.
+
+In Japan, the share of government expenditure increased during the COVID-19 pandemic (2020–2022), whereas the share of household expenditure decreased. This change is consistent with the previous analysis, which showed an increase in government health expenditure and a decrease in household expenditure during the same period. These changes contributed to the shift in the financing structure.
+
+In the US, a similar pattern was observed, and the share of household expenditure also decreased in 2020. However, unlike Japan, it recovered in the following year. This suggests that the US returned to its pre-pandemic spending pattern more quickly than Japan, possibly because of differences in the healthcare system and government support.
+
+# Conclusion
+
+In this analysis, the impact of the COVID-19 pandemic on health expenditure in Japan and the United States was examined. The absolute amount of government health expenditure increased significantly, while household health expenditure decreased. In addition, these changes were more pronounced in Japan than in the United States. On the other hand, the shares of government and household health expenditure changed only slightly. These finding suggest that most COVID-19 related healthcare costs were covered by public funds, while the basic level of household cost sharing remained unchanged.
